@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Testing Dashboard</title>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #f4f6f8;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    /* Card UI */
+    .container {
+      width: 80%;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    button {
+      padding: 10px 15px;
+      margin: 5px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .bug-btn {
+      background: #2196F3;
+      color: white;
+    }
+
+    .pass {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .fail {
+      background: #F44336;
+      color: white;
+    }
+
+    table {
+      margin: auto;
+      margin-top: 20px;
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+    }
+
+    th {
+      background: #eee;
+    }
+
+    /* Chart container */
+    .chart-box {
+      width: 220px;
+      margin: 20px auto;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <h1>🚀 Testing Dashboard</h1>
+
+  <div class="container">
+
+    <!-- Counters -->
+    <h3>Pass: <span id="passCount">0</span> | Fail: <span id="failCount">0</span></h3>
+
+    <!-- Bug Button -->
+    <button class="bug-btn" onclick="reportBug('Manual Bug')">🐞 Report Bug</button>
+
+    <!-- Table -->
+    <table>
+      <tr>
+        <th>ID</th>
+        <th>Test Case</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+
+      <tr>
+        <td>1</td>
+        <td>Login Test</td>
+        <td id="status1">Pending</td>
+        <td>
+          <button class="pass" onclick="markPass(this, 'status1')">Pass</button>
+          <button class="fail" onclick="markFail(this, 'Login Test', 'status1')">Fail</button>
+        </td>
+      </tr>
+
+      <tr>
+        <td>2</td>
+        <td>Signup Test</td>
+        <td id="status2">Pending</td>
+        <td>
+          <button class="pass" onclick="markPass(this, 'status2')">Pass</button>
+          <button class="fail" onclick="markFail(this, 'Signup Test', 'status2')">Fail</button>
+        </td>
+      </tr>
+
+      <tr>
+        <td>3</td>
+        <td>Payment Test</td>
+        <td id="status3">Pending</td>
+        <td>
+          <button class="pass" onclick="markPass(this, 'status3')">Pass</button>
+          <button class="fail" onclick="markFail(this, 'Payment Test', 'status3')">Fail</button>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Chart -->
+    <h2>📊 Test Result</h2>
+
+    <div class="chart-box">
+      <canvas id="myChart"></canvas>
+    </div>
+
+  </div>
+
+  <script>
+    let pass = 0;
+    let fail = 0;
+
+    const ctx = document.getElementById('myChart').getContext('2d');
+
+    const chart = new Chart(ctx, {
+      type: 'doughnut', // 🔥 donut style
+      data: {
+        labels: ['Pass', 'Fail'],
+        datasets: [{
+          data: [0, 0],
+          backgroundColor: ['#2ecc71', '#e74c3c']
+        }]
+      },
+      options: {
+        responsive: true,
+        animation: {
+          animateScale: true,
+          animateRotate: true,
+          duration: 1000
+        },
+        plugins: {
+          legend: {
+            position: 'bottom'
+          }
+        }
+      }
+    });
+
+    function updateChart() {
+      chart.data.datasets[0].data = [pass, fail];
+      chart.update();
+    }
+
+    async function reportBug(testName) {
+      try {
+        const res = await axios.post("http://localhost:5000/create-bug", {
+          summary: testName + " failed",
+          description: "Bug in " + testName
+        });
+
+        alert("Bug created: " + res.data.issueKey);
+      } catch (error) {
+        alert("Error creating bug");
+      }
+    }
+
+    function markPass(btn, statusId) {
+      btn.innerText = "✔️ Passed";
+      btn.style.background = "#2ecc71";
+
+      document.getElementById(statusId).innerText = "Pass";
+
+      pass++;
+      document.getElementById("passCount").innerText = pass;
+
+      updateChart();
+    }
+
+    function markFail(btn, testName, statusId) {
+      btn.innerText = "❌ Failed";
+      btn.style.background = "#c0392b";
+
+      document.getElementById(statusId).innerText = "Fail";
+
+      fail++;
+      document.getElementById("failCount").innerText = fail;
+
+      updateChart();
+
+      reportBug(testName);
+    }
+  </script>
+
+</body>
+</html>
